@@ -14,6 +14,8 @@ engine compiled to WebAssembly, from parametric scripts in
 
 ## Play
 
+Live: **https://dandushi98.github.io/ghost-compound-game/**
+
 Open the link, tap **DEPLOY**. Rotate the phone to landscape.
 
 | Action | Touch | Desktop |
@@ -58,6 +60,9 @@ To try it as it behaves on a phone: devtools → device toolbar → **iPhone 14*
 
 It is a static site: `dist/` is all it needs.
 
+- **Live:** <https://dandushi98.github.io/ghost-compound-game/> — every push to
+  `main` builds with Vite and deploys to GitHub Pages through
+  `.github/workflows/pages.yml` (repo `dandushi98/ghost-compound-game`, public).
 - **In FreeMilk:** tap **Run** in the chat — it builds with Vite and publishes
   the private preview (`https://<slug>--preview.freemilk.app`). **Publish** in
   Project Details puts it at the public link. Add to Home Screen from Safari for
