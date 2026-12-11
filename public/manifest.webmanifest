@@ -1,0 +1,29 @@
+{
+  "name": "Ghost Compound",
+  "short_name": "Ghost",
+  "description": "A fast arcade first-person shooter for the phone. Hold the compound, survive the waves.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "ghost-compound",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "landscape",
+  "background_color": "#05080b",
+  "theme_color": "#0b1116",
+  "lang": "en",
+  "categories": ["games", "action"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

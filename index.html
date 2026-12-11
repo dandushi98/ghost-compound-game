@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Ghost Compound</title>
+    <meta
+      name="description"
+      content="Ghost Compound — a fast arcade first-person shooter for the phone. Hold the compound, survive the waves."
+    />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="theme-color" content="#05080b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ghost Compound" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="apple-touch-icon" href="./icons/icon.svg" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="view"></canvas>
+      <div id="fx-layer"></div>
+      <div id="touch-layer"></div>
+
+      <!-- ══ HUD ══ -->
+      <div id="hud" class="hidden">
+        <div class="hud-top">
+          <div class="compass">
+            <div class="compass-window"><div class="compass-strip" id="compass-strip"></div></div>
+            <div class="compass-needle"></div>
+          </div>
+          <div class="chip wave-chip">
+            <span class="chip-main" id="wave-label">WAVE 01</span>
+            <span class="chip-sub" id="wave-enemies">HOSTILES 0</span>
+          </div>
+          <div class="chip score-chip">
+            <span class="chip-main" id="score-value">0</span>
+            <span class="chip-sub">SCORE</span>
+          </div>
+        </div>
+
+        <div id="banner" class="banner">
+          <div class="banner-main" id="banner-main"></div>
+          <div class="banner-sub" id="banner-sub"></div>
+        </div>
+
+        <div id="killfeed" class="killfeed"></div>
+
+        <div id="crosshair" class="crosshair">
+          <i class="ch ch-t"></i><i class="ch ch-b"></i><i class="ch ch-l"></i><i class="ch ch-r"></i>
+          <i class="ch-dot"></i>
+          <div id="hitmarker" class="hitmarker">
+            <i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+
+        <div id="ads-scope" class="ads-scope"></div>
+        <div id="damage-vignette" class="damage-vignette"></div>
+        <div id="damage-arrow" class="damage-arrow"></div>
+
+        <div class="vitals">
+          <div class="health-row">
+            <span class="vital-tag">VITALS</span>
+            <span class="health-num" id="health-value">100</span>
+          </div>
+          <div class="bar health-bar"><i id="health-fill" style="width: 100%"></i></div>
+          <div class="bar stamina-bar"><i id="stamina-fill" style="width: 100%"></i></div>
+        </div>
+
+        <div class="weaponbox">
+          <div class="weapon-name" id="weapon-name">VK-7</div>
+          <div class="ammo-row">
+            <span class="ammo-mag" id="ammo-mag">30</span>
+            <span class="ammo-sep">/</span>
+            <span class="ammo-reserve" id="ammo-reserve">150</span>
+          </div>
+          <div class="reload-hint hidden" id="reload-hint">RELOAD</div>
+        </div>
+
+        <div class="fps" id="fps" ></div>
+
+        <!-- touch controls -->
+        <div id="controls" class="controls">
+          <div id="stick" class="stick">
+            <div class="stick-ring"></div>
+            <div class="stick-knob" id="stick-knob"></div>
+          </div>
+          <div class="action-cluster">
+            <button id="btn-ads" class="abtn ghost">AIM</button>
+            <button id="btn-swap" class="abtn ghost">SWAP</button>
+            <button id="btn-jump" class="abtn ghost">JUMP</button>
+            <button id="btn-reload" class="abtn ghost">RELOAD</button>
+            <button id="btn-fire" class="abtn fire">FIRE</button>
+          </div>
+        </div>
+        <button id="btn-pause" class="btn-pause" aria-label="Pause">❚❚</button>
+      </div>
+
+      <!-- ══ TITLE ══ -->
+      <section id="screen-title" class="screen">
+        <div class="vignette"></div>
+        <div class="scanlines"></div>
+        <div class="title-inner">
+          <div class="eyebrow"><span class="dot"></span> OPERATION NIGHTFALL · 0 LOCAL HOSTILES LOGGED</div>
+          <h1 class="logo">GHOST<span>COMPOUND</span></h1>
+          <p class="tagline">Hold the compound. Survive the waves. No extraction.</p>
+          <div class="menu">
+            <button class="mbtn primary" id="btn-play"><span>DEPLOY</span></button>
+            <button class="mbtn" id="btn-briefing"><span>BRIEFING</span></button>
+            <button class="mbtn" id="btn-settings"><span>SETTINGS</span></button>
+            <button class="mbtn" id="btn-install"><span>INSTALL</span></button>
+          </div>
+          <p id="install-hint" class="install-hint hidden">
+            In Safari: tap Share ⤴ then <b>Add to Home Screen</b> — it launches full screen, offline,
+            with no browser chrome. On Android Chrome use the ⋮ menu → Add to Home screen.
+          </p>
+          <div class="title-foot">
+            <span id="best-line">BEST SCORE 0</span>
+            <span>BUILD 1.0 · SCULTA GEOMETRY ENGINE</span>
+          </div>
+        </div>
+        <div class="title-rail">
+          <div><b>WASD / L-STICK</b><i>MOVE</i></div>
+          <div><b>DRAG / MOUSE</b><i>LOOK</i></div>
+          <div><b>TRIGGER</b><i>FIRE</i></div>
+        </div>
+      </section>
+
+      <!-- ══ BRIEFING ══ -->
+      <section id="screen-briefing" class="screen panel-screen hidden">
+        <div class="panel">
+          <header class="panel-head">
+            <h2>MISSION BRIEFING</h2>
+            <span class="panel-sub">FOB GHOST · GRID 41-VICTOR · 0210 LOCAL</span>
+          </header>
+          <div class="panel-body briefing-grid">
+            <div>
+              <h3>THE SITUATION</h3>
+              <p>
+                A rival cell has been spotted massing outside the compound walls. No air support, no
+                relief. You hold the courtyard with two weapons and whatever is on the crates.
+              </p>
+              <h3>OBJECTIVES</h3>
+              <ul>
+                <li>Survive every wave. Each wave is heavier than the last.</li>
+                <li>Break contact to regenerate health — hits interrupt it.</li>
+                <li>Resupply from the ammo and med crates between waves.</li>
+                <li>Headshots deal 2.6× damage. Aim for the visor.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>CONTROLS</h3>
+              <div class="ctl-table">
+                <div><kbd>Left stick</kbd><span>Move</span></div>
+                <div><kbd>Right drag</kbd><span>Look around</span></div>
+                <div><kbd>FIRE</kbd><span>Shoot (hold for auto)</span></div>
+                <div><kbd>RELOAD</kbd><span>Reload magazine</span></div>
+                <div><kbd>JUMP</kbd><span>Jump — auto jump is on</span></div>
+                <div><kbd>SWAP</kbd><span>Switch weapon</span></div>
+                <div><kbd>AIM</kbd><span>Aim down sights</span></div>
+                <div><kbd>Pause</kbd><span>Pause / settings</span></div>
+              </div>
+              <h3>DESKTOP</h3>
+              <p class="small">
+                WASD to move, mouse to look (click for pointer lock), left click to fire, R reload,
+                Space jump, Shift sprint, 1/2 or Q swap, right click aims, Esc pauses.
+              </p>
+            </div>
+          </div>
+          <footer class="panel-foot">
+            <button class="mbtn" id="btn-briefing-back"><span>BACK</span></button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ══ SETTINGS ══ -->
+      <section id="screen-settings" class="screen panel-screen hidden">
+        <div class="panel">
+          <header class="panel-head">
+            <h2>SETTINGS</h2>
+            <span class="panel-sub">TUNING &amp; OPTIONS</span>
+          </header>
+          <div class="panel-body settings-grid">
+            <label class="setting">
+              <span class="s-label">Look sensitivity <b id="lbl-sens">1.00</b></span>
+              <input id="set-sens" type="range" min="0.3" max="3" step="0.05" value="1" />
+            </label>
+            <label class="setting">
+              <span class="s-label">Aim sensitivity <b id="lbl-ads">0.65</b></span>
+              <input id="set-ads" type="range" min="0.2" max="1.2" step="0.05" value="0.65" />
+            </label>
+            <label class="setting">
+              <span class="s-label">Master volume <b id="lbl-vol">70%</b></span>
+              <input id="set-vol" type="range" min="0" max="1" step="0.05" value="0.7" />
+            </label>
+            <label class="setting">
+              <span class="s-label">Graphics quality</span>
+              <select id="set-quality">
+                <option value="low">Performance</option>
+                <option value="medium" selected>Balanced</option>
+                <option value="high">Quality</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span class="s-label">Field of view <b id="lbl-fov">78</b></span>
+              <input id="set-fov" type="range" min="65" max="100" step="1" value="78" />
+            </label>
+            <label class="setting">
+              <span class="s-label">Left-handed layout</span>
+              <input id="set-lefthand" type="checkbox" class="switch" />
+            </label>
+            <label class="setting">
+              <span class="s-label">Auto sprint <b class="tag">RECOMMENDED</b></span>
+              <input id="set-autosprint" type="checkbox" class="switch" checked />
+            </label>
+            <label class="setting">
+              <span class="s-label">Auto jump over cover <b class="tag">RECOMMENDED</b></span>
+              <input id="set-autojump" type="checkbox" class="switch" checked />
+            </label>
+            <label class="setting">
+              <span class="s-label">Invert look Y</span>
+              <input id="set-invert" type="checkbox" class="switch" />
+            </label>
+            <label class="setting">
+              <span class="s-label">Show FPS</span>
+              <input id="set-fps" type="checkbox" class="switch" />
+            </label>
+            <label class="setting">
+              <span class="s-label">Touch fire button</span>
+              <select id="set-firemode">
+                <option value="hold" selected>Hold to fire</option>
+                <option value="toggle">Toggle fire</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span class="s-label">Screen shake</span>
+              <input id="set-shake" type="range" min="0" max="1" step="0.1" value="1" />
+            </label>
+          </div>
+          <footer class="panel-foot">
+            <button class="mbtn" id="btn-reset-best"><span>RESET BEST SCORE</span></button>
+            <button class="mbtn primary" id="btn-settings-back"><span>BACK</span></button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ══ PAUSE ══ -->
+      <section id="screen-pause" class="screen panel-screen hidden">
+        <div class="panel narrow">
+          <header class="panel-head">
+            <h2>PAUSED</h2>
+            <span class="panel-sub" id="pause-sub">WAVE 1 · 0 KILLS</span>
+          </header>
+          <div class="panel-body stack">
+            <button class="mbtn primary" id="btn-resume"><span>RESUME</span></button>
+            <button class="mbtn" id="btn-pause-settings"><span>SETTINGS</span></button>
+            <button class="mbtn" id="btn-pause-restart"><span>RESTART MISSION</span></button>
+            <button class="mbtn" id="btn-quit"><span>ABANDON</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ GAME OVER ══ -->
+      <section id="screen-over" class="screen panel-screen hidden">
+        <div class="panel">
+          <header class="panel-head danger">
+            <h2>K.I.A.</h2>
+            <span class="panel-sub" id="over-sub">THE COMPOUND FELL AT WAVE 1</span>
+          </header>
+          <div class="panel-body">
+            <div class="stat-grid">
+              <div class="stat"><b id="over-score">0</b><span>SCORE</span></div>
+              <div class="stat"><b id="over-wave">1</b><span>WAVE</span></div>
+              <div class="stat"><b id="over-kills">0</b><span>KILLS</span></div>
+              <div class="stat"><b id="over-heads">0</b><span>HEADSHOTS</span></div>
+              <div class="stat"><b id="over-acc">0%</b><span>ACCURACY</span></div>
+              <div class="stat"><b id="over-best">0</b><span>BEST</span></div>
+            </div>
+            <p class="small center" id="over-note">KEEP MOVING. RELOAD BEHIND COVER.</p>
+          </div>
+          <footer class="panel-foot">
+            <button class="mbtn" id="btn-over-menu"><span>MAIN MENU</span></button>
+            <button class="mbtn primary" id="btn-again"><span>REDEPLOY</span></button>
+          </footer>
+        </div>
+      </section>
+
+      <!-- ══ LOADING ══ -->
+      <section id="screen-load" class="screen load-screen hidden">
+        <div class="load-inner">
+          <div class="load-title">FABRICATING ASSETS</div>
+          <div class="load-bar"><i id="load-fill"></i></div>
+          <div class="load-line" id="load-line">BOOTING GEOMETRY KERNEL</div>
+        </div>
+      </section>
+
+      <div id="rotate" class="rotate hidden">
+        <div class="rotate-icon">
+          <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+            <rect x="18" y="6" width="28" height="52" rx="5" fill="none" stroke="currentColor" stroke-width="3" />
+            <circle cx="32" cy="52" r="3" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="rotate-title">ROTATE YOUR PHONE</div>
+        <div class="rotate-sub">GHOST COMPOUND IS PLAYED IN LANDSCAPE</div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

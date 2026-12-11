@@ -1,0 +1,33 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Production build
+        run: npm run build
+
+      - name: Report bundle
+        run: |
+          du -sh dist
+          find dist -maxdepth 2 -type f | sort | head -40
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghost-compound-dist
+          path: dist
+          if-no-files-found: error
