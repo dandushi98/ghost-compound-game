@@ -801,9 +801,9 @@ body:not(.touch) .controls {
   padding: calc(var(--sat) + 10px) calc(var(--sar) + 16px) calc(var(--sab) + 10px)
     calc(var(--sal) + 16px);
   background:
-    radial-gradient(circle at 22% 18%, rgba(28, 226, 207, 0.09), rgba(4, 7, 10, 0) 46%),
-    radial-gradient(circle at 82% 86%, rgba(255, 122, 26, 0.13), rgba(4, 7, 10, 0) 44%),
-    linear-gradient(160deg, rgba(5, 9, 12, 0.9), rgba(3, 6, 8, 0.96));
+    radial-gradient(circle at 22% 18%, rgba(28, 226, 207, 0.1), rgba(4, 7, 10, 0) 46%),
+    radial-gradient(circle at 82% 86%, rgba(255, 122, 26, 0.16), rgba(4, 7, 10, 0) 44%),
+    linear-gradient(160deg, rgba(5, 9, 12, 0.62), rgba(3, 6, 8, 0.86));
 }
 
 .screen.panel-screen {

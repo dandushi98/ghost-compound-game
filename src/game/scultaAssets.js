@@ -462,8 +462,9 @@ export async function generateAssetLibrary({ onProgress } = {}) {
 
   let engine;
   try {
-    const url = new URL('sculta.wasm', document.baseURI).href;
-    engine = await loadSculta(url);
+    // Load the kernel that ships with the `sculta-3d` package itself, so the
+    // WASM binary and the JS glue are always the same version.
+    engine = await loadSculta();
   } catch (err) {
     console.warn('[assets] Sculta WASM unavailable, using blockout props', err);
     library.failed = true;

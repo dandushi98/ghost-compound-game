@@ -101,7 +101,7 @@ iPhone Safari has no element Fullscreen API, so the game:
 
 At boot, `src/game/scultaAssets.js`:
 
-1. loads `public/sculta.wasm` and instantiates the kernel,
+1. loads the `sculta-3d` WebAssembly kernel,
 2. evaluates ~29 parametric families × 2–6 variants as Sculta-Pipe scripts in
    batches (crates, ammo cans, barrels, drums, sandbags, jerry cans, pallets,
    lockers, desks, chairs, bunks, pipes, valves, vents, lamps, antennas, dishes,
