@@ -456,9 +456,12 @@ export class AssetLibrary {
   }
 }
 
-export async function generateAssetLibrary({ onProgress } = {}) {
+export async function generateAssetLibrary({ onProgress, deadlineMs = 26000 } = {}) {
   const library = new AssetLibrary();
   const plan = assetPlan();
+  const started = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const outOfTime = () =>
+    (typeof performance !== 'undefined' ? performance.now() : Date.now()) - started > deadlineMs;
 
   let engine;
   try {
@@ -528,10 +531,14 @@ export async function generateAssetLibrary({ onProgress } = {}) {
 
   const batches = chunk(plan, 7);
   for (const batch of batches) {
+    if (outOfTime()) break;
     report(`MODELLING ${batch[0].key.toUpperCase()}`);
     const ok = await runBatch(batch);
     if (!ok) {
-      for (const spec of batch) await runSingle(spec);
+      for (const spec of batch) {
+        if (outOfTime()) break;
+        await runSingle(spec);
+      }
     }
     done += batch.length;
     report(`MODELLED ${library.count} PARTS`);
@@ -539,8 +546,9 @@ export async function generateAssetLibrary({ onProgress } = {}) {
     await new Promise((r) => setTimeout(r, 0));
   }
 
-  // Second pass: repair anything a batch may have dropped.
+  // Second pass: repair anything a batch may have dropped, while there is time.
   for (const spec of plan) {
+    if (outOfTime()) break;
     if (!library.get(spec.key)) await runSingle(spec);
   }
 
